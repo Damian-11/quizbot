@@ -1,4 +1,4 @@
-local VERSION = "2.7.3"
+local VERSION = "2.7.4"
 
 local letters = {"A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"}
 local userCooldowns = {}
@@ -231,12 +231,20 @@ local boothGame = (placeId == 8351248417)
 local signRemote
 local changeSignTextRemote
 local boothFunction
-if placeId == 8351248417 then
-    -- For updating sign text
-    signRemote = replicatedStorage:WaitForChild("Remotes").SettingsRem
-    changeSignTextRemote = replicatedStorage.SharedModules.TextInputPrompt.TextInputEvent
-    -- For changing the booth text and getting current booth text/image
-    boothFunction = replicatedStorage.Remotes.Booth.BoothFunc
+if boothGame then
+    -- Instance paths are subject to change,
+    -- so we catch any errors and let the script run without the integration as a fallback
+    local success, errorMessage = pcall(function()
+        -- For updating sign text
+        signRemote = replicatedStorage.Remotes.SettingsRem
+        changeSignTextRemote = replicatedStorage.SharedModules.TextInputPrompt.TextInputEvent
+        -- For changing the booth text and getting current booth text/image
+        boothFunction = replicatedStorage.Remotes.Booth.BoothFunc
+    end)
+    if not success then -- disable booth game integration
+        warn("quizbot error [Booth Game integration] | " .. errorMessage)
+        boothGame = false
+    end
 end
 
 local function UpdateSignText(text: string)
